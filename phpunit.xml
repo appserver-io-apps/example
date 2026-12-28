@@ -1,23 +1,20 @@
-<phpunit>
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="src/vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="bootstrap.php"
+         cacheDirectory="target/phpunit.cache">
     <testsuites>
-	    <testsuite name="appserver-io/configuration PHPUnit testsuite">
-	        <directory suffix="Test.php">tests</directory>
-	    </testsuite>
-	</testsuites>
-    <filter>
-        <whitelist>
-            <directory suffix=".php">src</directory>
-		    <exclude>
-                <directory suffix=".php">src/vendor</directory>
-		    </exclude>
-        </whitelist>
-    </filter>
-    <!-- Code coverage report, optional -->
-    <logging>
-        <log type="coverage-html" target="target/reports/unit/coverage"/>
-        <log type="coverage-clover" target="target/reports/unit/clover.xml"/>
-        <log type="junit" target="target/reports/unit/junit.xml" logIncompleteSkipped="false"/>
-    </logging>
+        <testsuite name="appserver-io-apps/example">
+            <directory suffix="Test.php">tests</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory suffix=".php">src/common</directory>
+            <directory suffix=".php">src/META-INF</directory>
+            <directory suffix=".php">src/WEB-INF</directory>
+        </include>
+    </source>
     <php>
         <ini name="date.timezone" value="Europe/Berlin"/>
     </php>

@@ -106,7 +106,7 @@ class AnnotatedServlet extends HttpServlet
         parent::init($servletConfig);
 
         // initialize the duration with the value found in the annotation
-        $this->duration = (integer) $servletConfig->getInitParameter(AnnotatedServlet::DURATION);
+        $this->duration = (int) $servletConfig->getInitParameter(AnnotatedServlet::DURATION);
     }
 
     /**

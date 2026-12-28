@@ -20,7 +20,7 @@
 
 namespace AppserverIo\Apps\Example\MessageBeans;
 
-use AppserverIo\Lang\String;
+use AppserverIo\Lang\Strng;
 use AppserverIo\Psr\Pms\MessageInterface;
 use AppserverIo\Messaging\AbstractMessageListener;
 use AppserverIo\Psr\EnterpriseBeans\TimerInterface;
@@ -65,7 +65,7 @@ class CreateAIntervalTimer extends AbstractMessageListener
         $intervalDuration = 10000000;
 
         // we create the interval timer
-        $timerService->createIntervalTimer($initialExpiration, $intervalDuration, new String($message->getMessage()));
+        $timerService->createIntervalTimer($initialExpiration, $intervalDuration, new Strng($message->getMessage()));
 
         // log a message that the single action timer has been successfully created
         \info(

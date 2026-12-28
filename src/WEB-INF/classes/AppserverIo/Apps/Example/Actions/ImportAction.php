@@ -20,7 +20,7 @@
 
 namespace AppserverIo\Apps\Example\Actions;
 
-use AppserverIo\Lang\String;
+use AppserverIo\Lang\Strng;
 use AppserverIo\Lang\Boolean;
 use AppserverIo\Routlt\DispatchAction;
 use AppserverIo\Routlt\Annotations as RLT;
@@ -133,7 +133,7 @@ class ImportAction extends DispatchAction
         if ($fileToUpload = $servletRequest->getPart(RequestKeys::FILE_TO_UPLOAD)) {
             // query whether the directory has to be watched or not
             if ($watchDirectory = $servletRequest->getParameter(RequestKeys::WATCH_DIRECTORY, FILTER_VALIDATE_BOOLEAN)) {
-                $watchDirectory = Boolean::valueOf(new String($watchDirectory));
+                $watchDirectory = Boolean::valueOf(new Strng($watchDirectory));
             } else {
                 // initialize the flag if the directory has to be watched
                 $watchDirectory = new Boolean(false);
