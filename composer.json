@@ -1,7 +1,6 @@
 {
     "name": "appserver-io-apps/example",
     "description": "The example application for the ApplicationServer",
-    "version": "1.0.0",
     "require": {
         "php": ">=8.2",
         "components/jquery": "^3.7",

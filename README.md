@@ -1,25 +1,37 @@
-# Example Application
+# Example application
 
-This is the example for a web application using Servlet-/PersistenceContainer and MessageQueue. The example application should give developers a broad overview of the possibilities they have as well as best practices.
+ [![Tests](https://github.com/appserver-io-apps/example/actions/workflows/tests.yml/badge.svg)](https://github.com/appserver-io-apps/example/actions/workflows/tests.yml)
 
-## Running with Docker
+The example application of [appserver.io](https://github.com/appserver-io/appserver). It shows servlets, sessions and security, stateless,
+stateful and singleton beans, Doctrine, the message queue, timers and aspects.
 
-The application comes with a common Dockerfile (All-in-One container) and a docker-compose.yml (Distributed application with a container for each service).
+## Run it
 
-The simplest way to run the example using Docker is
+The Docker image of the server contains it:
 
 ```sh
-$ docker run -p9080:80 appserver/example
+docker run --rm -it --init -p 127.0.0.1:9080:9080 ghcr.io/appserver-io/appserver
 ```
 
-This uses the last image found on [Docker Hub](https://hub.docker.com/r/appserver/example/) and starts a fresh container All-in-One container. To start using the application, open a browser and enter the URL [http://127.0.0.1:9080/example](http://127.0.0.1:9080/example).
+Open <http://127.0.0.1:9080/example/> and log in as `appserver` with the password `appserver.i0`.
 
-The second way the start the application is `docker-compose` which starts a distributed version of the application, whereas each service
+To work on it, clone this repository and use your copy instead of the one in the image:
 
-* Webserver
-* Message-Queue
-* Persistence-Container
-* PHP-FPM
-* MySQL
+```sh
+composer install --ignore-platform-req=php --ignore-platform-req=ext-fhreads
+docker run --rm -it --init -p 127.0.0.1:9080:9080 -v "$PWD/src:/opt/appserver/webapps/example" ghcr.io/appserver-io/appserver
+```
 
-start's a own container. The containers are connected by the Docker network and the application components are using the remote interfaces to communicate with each other.
+The server reads the classes when it starts, so restart it after a change.
+
+## Where to look
+
+| | |
+|---|---|
+| `src/WEB-INF/classes` | actions, servlets and aspects |
+| `src/META-INF/classes` | beans, entities, message receivers and timers |
+| `src/META-INF/*.xml`, `src/WEB-INF/web.xml` | configuration, data source, message queues, users |
+| `src/dhtml` | templates |
+
+`Dockerfile`, `docker-compose.yml` and the directory `docker` belong to version 2 of the application, that runs with appserver.io 1.1. They
+spread the application over several containers and have not been ported.
