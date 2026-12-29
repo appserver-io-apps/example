@@ -10,7 +10,8 @@ stateful and singleton beans, Doctrine, the message queue, timers and aspects.
 The Docker image of the server contains it:
 
 ```sh
-docker run --rm -it --init -p 127.0.0.1:9080:9080 ghcr.io/appserver-io/appserver
+docker build -t appserver https://github.com/appserver-io/appserver.git#2.0.0
+docker run --rm -it --init -p 127.0.0.1:9080:9080 appserver
 ```
 
 Open <http://127.0.0.1:9080/example/> and log in as `appserver` with the password `appserver.i0`.
@@ -19,7 +20,7 @@ To work on it, clone this repository and use your copy instead of the one in the
 
 ```sh
 composer install --ignore-platform-req=php --ignore-platform-req=ext-fhreads
-docker run --rm -it --init -p 127.0.0.1:9080:9080 -v "$PWD/src:/opt/appserver/webapps/example" ghcr.io/appserver-io/appserver
+docker run --rm -it --init -p 127.0.0.1:9080:9080 -v "$PWD/src:/opt/appserver/webapps/example" appserver
 ```
 
 The server reads the classes when it starts, so restart it after a change.
