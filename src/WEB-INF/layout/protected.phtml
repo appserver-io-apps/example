@@ -1,0 +1,30 @@
+<?php
+
+/**
+ * The content of the pages that the web server protects with HTTP authentication, expects $method.
+ */
+
+$user = $servletRequest->getServerVar('REMOTE_USER');
+
+$page = array(
+    'title' => sprintf('HTTP %s authentication', $method),
+    'active' => 'account',
+    'relief' => $user ? 'person' : 'lock',
+    'heading' => $user ? sprintf('Signed in as %s', $user) : 'Not protected at this address',
+    'intro' => $user
+        ? sprintf('The web server has checked your password with HTTP %s authentication, before the application saw the request.', $method)
+        : sprintf('HTTP %s authentication is configured for a virtual host. Open the page there and your browser asks for a password.', $method),
+    'stations' => array(
+        array('containers.xml', 'says which address is protected'),
+        array('AuthenticationModule', 'checks the password'),
+        array($method . '.dhtml', 'renders this page')
+    )
+);
+require __DIR__ . '/header.phtml';
+
+if (!$user) {
+    require __DIR__ . '/http-authentication.phtml';
+}
+echo '<p><a class="button button-quiet" href="index.do">Back to the names</a></p>';
+
+require __DIR__ . '/footer.phtml';

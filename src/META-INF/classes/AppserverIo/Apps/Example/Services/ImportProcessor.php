@@ -119,11 +119,13 @@ class ImportProcessor extends AbstractPersistenceProcessor implements ImportProc
     public function upload(PartInterface $fileToUpload, Boolean $watchDirectory)
     {
 
-        // save file to appservers upload tmp folder with tmpname
+        // keep the name of the file, but make sure that it is unique
+        $name = trim(preg_replace('/\W+/', '_', pathinfo((string) $fileToUpload->getFilename(), PATHINFO_FILENAME)), '_');
+        $filename = sprintf('example_upload_%s_%s.csv', substr($name, 0, 40), bin2hex(random_bytes(3)));
+
+        // save file to appservers upload tmp folder
         $fileToUpload->init();
-        $fileToUpload->write(
-            tempnam($this->getUploadTmpDir(), 'example_upload_') . '.' . pathinfo($fileToUpload->getFilename(), PATHINFO_EXTENSION)
-        );
+        $fileToUpload->write($this->getUploadTmpDir() . DIRECTORY_SEPARATOR . $filename);
 
         // check if we should watch the directory for periodic import
         if ($watchDirectory->booleanValue()) {
@@ -143,7 +145,9 @@ class ImportProcessor extends AbstractPersistenceProcessor implements ImportProc
      */
     public function delete($filename)
     {
-        unlink($this->getUploadTmpDir() . DIRECTORY_SEPARATOR . $filename);
+        if ($path = $this->resolve($this->getUploadTmpDir(), $filename)) {
+            unlink($path);
+        }
     }
 
     /**
@@ -151,15 +155,44 @@ class ImportProcessor extends AbstractPersistenceProcessor implements ImportProc
      *
      * @param string $filename The name of the file to import
      *
-     * @return void
+     * @return boolean TRUE if the file is available, else FALSE
      */
     public function import($filename)
     {
 
-        // initialize the message with the name of the file to import the data from
-        $message = new StringMessage($this->getUploadTmpDir() . DIRECTORY_SEPARATOR . $filename);
+        // look for an uploaded file, or for one of the examples delivered with the application
+        $path = $this->resolve($this->getUploadTmpDir(), $filename) ?: $this->resolve($this->getExampleDir(), $filename);
+        if ($path === null) {
+            return false;
+        }
 
-        // create a new message and send it
-        $this->getImportSender()->send($message, false);
+        // create a new message with the name of the file and send it
+        $this->getImportSender()->send(new StringMessage($path), false);
+        return true;
+    }
+
+    /**
+     * Returns the directory with the example files.
+     *
+     * @return string The directory
+     */
+    protected function getExampleDir()
+    {
+        return $this->getApplication()->getWebappPath() . DIRECTORY_SEPARATOR . 'META-INF' . DIRECTORY_SEPARATOR . 'data';
+    }
+
+    /**
+     * Returns the path of a CSV file in the passed directory. The name comes from the request, so
+     * everything that leads to another directory is ignored.
+     *
+     * @param string $directory The directory
+     * @param string $filename  The name of the file
+     *
+     * @return string|null The path or NULL, if the file is not available
+     */
+    protected function resolve($directory, $filename)
+    {
+        $path = $directory . DIRECTORY_SEPARATOR . basename($filename);
+        return str_ends_with($path, '.csv') && is_file($path) ? $path : null;
     }
 }

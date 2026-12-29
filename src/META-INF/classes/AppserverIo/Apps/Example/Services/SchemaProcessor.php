@@ -48,6 +48,24 @@ class SchemaProcessor extends AbstractPersistenceProcessor implements SchemaProc
     use SchemaProcessorTrait;
     
     /**
+     * The products to create, the key is the product number.
+     *
+     * @var array
+     */
+    protected $products = array(
+        1 => array('Turquoise thread', 4, 'The colour of appserver.io. Goes with everything on this page.'),
+        2 => array('Sunflower thread', 4, 'Easy to find in a dark server room.'),
+        3 => array('Raspberry thread', 5, 'For the places that should catch the eye.'),
+        4 => array('Moss thread', 5, 'Calm and tough, made for long runs.'),
+        5 => array('Copper thread', 9, 'Conducts better than the others.'),
+        6 => array('Lilac thread', 5, 'Soft, but holds under load.'),
+        7 => array('Sky thread', 4, 'Light enough to have thousands of it.'),
+        8 => array('Slate thread', 4, 'Works in the background, nobody notices.'),
+        9 => array('Coral thread', 6, 'Grows well next to others of its kind.'),
+        10 => array('Undyed thread', 3, 'Pure cotton, nothing added.')
+    );
+
+    /**
      * The application instance.
      *
      * @var \AppserverIo\Psr\Application\ApplicationInterface
@@ -153,7 +171,10 @@ class SchemaProcessor extends AbstractPersistenceProcessor implements SchemaProc
         $repository = $entityManager->getRepository($className = '\AppserverIo\Apps\Example\Entities\Impl\Product');
 
         // create 10 products
-        for ($i = 1; $i < 11; $i++) {
+        foreach ($this->products as $i => $productData) {
+            // extract the product data
+            list ($name, $price, $description) = $productData;
+
             // query whether or not, the product has already been created
             if ($repository->findOneByProductNumber($i)) {
                 continue;
@@ -161,12 +182,12 @@ class SchemaProcessor extends AbstractPersistenceProcessor implements SchemaProc
 
             // set user data and save it
             $product = $this->getProvider()->newInstance($className);
-            $product->setName("Product-$i");
+            $product->setName($name);
             $product->setStatus(Product::STATUS_ACTIVE);
             $product->setUrlKey("product-$i");
             $product->setProductNumber($i);
-            $product->setSalesPrice($i);
-            $product->setDescription("Description of Product-$i");
+            $product->setSalesPrice($price);
+            $product->setDescription($description);
 
             // persist the user
             $entityManager->persist($product);

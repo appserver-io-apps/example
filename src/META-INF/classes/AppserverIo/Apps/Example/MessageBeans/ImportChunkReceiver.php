@@ -86,11 +86,11 @@ class ImportChunkReceiver extends AbstractMessageListener
         // import the data found in the file
         foreach ($chunkData as $data) {
             // explode the name parts and append the data in the database
-            list ($firstname, $lastname) = explode(',', $data);
+            list ($firstname, $lastname) = array_pad(explode(',', $data), 2, '');
 
             // prepare the entity
             $entity = new Sample();
-            $entity->setName(trim($firstname . ', ' . $lastname));
+            $entity->setName(trim(trim($firstname) . ' ' . trim($lastname)));
 
             // store the entity in the database
             $sampleProcessor->persist($entity);

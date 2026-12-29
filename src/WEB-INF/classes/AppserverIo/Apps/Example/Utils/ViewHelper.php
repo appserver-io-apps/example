@@ -48,6 +48,41 @@ class ViewHelper
     const BASE_URL = '/';
 
     /**
+     * The languages a user can choose.
+     *
+     * @var array
+     */
+    const LOCALES = array('English' => 'en_US', 'German' => 'de_DE');
+
+    /**
+     * The messages that can be shown after a redirect.
+     *
+     * @var array
+     */
+    const NOTICES = array(
+        'saved' => 'Name saved.',
+        'deleted' => 'Name deleted.',
+        'deleted-all' => 'All names deleted.',
+        'importing' => 'The import is running in the background. The names appear here as they are stored.',
+        'uploaded' => 'File uploaded. Import it to store its names.',
+        'file-deleted' => 'File deleted.',
+        'added' => 'Added to your cart.',
+        'removed' => 'Removed from your cart.',
+        'profile-saved' => 'Profile saved.',
+        'signed-out' => 'You are signed out.'
+    );
+
+    /**
+     * The colours of the products, the key is the product number.
+     *
+     * @var array
+     */
+    const COLOURS = array(
+        1 => '#2fb8c6', 2 => '#f5b916', 3 => '#c22a5b', 4 => '#5d8a4a', 5 => '#b8693a',
+        6 => '#9a7fc4', 7 => '#6fa8dc', 8 => '#5b7079', 9 => '#ee7a66', 10 => '#d9cfb8'
+    );
+
+    /**
      * The singleton view helper instance.
      *
      * @var \AppserverIo\Apps\Example\Utils\ViewHelper
@@ -120,7 +155,7 @@ class ViewHelper
      */
     public function getEditLink(Sample $entity)
     {
-        return sprintf('index.do/index/load?%s=%d', RequestKeys::SAMPLE_ID, $entity->getSampleId());
+        return sprintf('index.do/index/load?%s=%d#content', RequestKeys::SAMPLE_ID, $entity->getSampleId());
     }
 
     /**
@@ -246,7 +281,7 @@ class ViewHelper
      */
     public function getImportLink($importFile)
     {
-        return sprintf('index.do/import/import?%s=%s', RequestKeys::FILENAME, $importFile);
+        return sprintf('index.do/import/import?%s=%s', RequestKeys::FILENAME, urlencode($importFile));
     }
 
     /**
@@ -258,6 +293,59 @@ class ViewHelper
      */
     public function getDeleteImportFileLink($importFile)
     {
-        return sprintf('index.do/import/delete?%s=%s', RequestKeys::FILENAME, $importFile);
+        return sprintf('index.do/import/delete?%s=%s', RequestKeys::FILENAME, urlencode($importFile));
+    }
+
+    /**
+     * Escapes the passed value for the output in HTML.
+     *
+     * @param mixed $value The value to escape
+     *
+     * @return string The escaped value
+     */
+    public function escape($value)
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES);
+    }
+
+    /**
+     * Returns the message to be shown after a redirect.
+     *
+     * @param \AppserverIo\Psr\Servlet\Http\HttpServletRequestInterface $servletRequest The request instance
+     *
+     * @return string|null The message, if there is one
+     */
+    public function getNotice(HttpServletRequestInterface $servletRequest)
+    {
+        return ViewHelper::NOTICES[(string) $servletRequest->getParameter(RequestKeys::NOTICE, FILTER_UNSAFE_RAW)] ?? null;
+    }
+
+    /**
+     * Returns the colour of the passed product.
+     *
+     * @param \AppserverIo\Apps\Example\Entities\Impl\Product $product The product
+     *
+     * @return string The colour
+     */
+    public function getColour(Product $product)
+    {
+        return ViewHelper::COLOURS[(int) $product->getProductNumber()] ?? ViewHelper::COLOURS[1];
+    }
+
+    /**
+     * Describes the process and the thread that handle the actual request.
+     *
+     * The number of the thread and the number of all threads are only available on Linux.
+     *
+     * @return array The array with the keys process, thread and threads
+     */
+    public function getThreadInfo()
+    {
+        $thread = is_link('/proc/thread-self') ? basename(readlink('/proc/thread-self')) : null;
+        return array(
+            'process' => getmypid(),
+            'thread' => $thread,
+            'threads' => $thread ? count(scandir('/proc/self/task')) - 2 : null
+        );
     }
 }

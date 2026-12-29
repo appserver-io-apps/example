@@ -1,0 +1,12 @@
+<?php /* A spool of thread, expects $colour and the unique $spool */ ?>
+<svg class="spool" viewBox="0 0 120 120" aria-hidden="true" style="--thread: <?php echo $colour ?>">
+    <clipPath id="spool-<?php echo $spool ?>"><path d="M34 28Q60 34 86 28V92Q60 98 34 92Z"/></clipPath>
+    <path class="wood" d="M26 18a34 7 0 0 1 68 0v7a34 7 0 0 1-68 0ZM26 95a34 7 0 0 1 68 0v7a34 7 0 0 1-68 0Z"/>
+    <path class="edge" d="M26 95a34 7 0 0 0 68 0"/>
+    <g clip-path="url(#spool-<?php echo $spool ?>)">
+        <path class="thread" d="M30 24H90V98H30Z"/>
+        <g class="winding"><?php for ($y = 14; $y < 110; $y += 6): ?><path d="M30 <?php echo $y ?>Q60 <?php echo $y + 14 ?> 90 <?php echo $y + 3 ?>"/><?php endfor; ?></g>
+    </g>
+    <path class="end" d="M86 84C104 86 98 104 118 100"/>
+    <ellipse class="hole" cx="60" cy="18" rx="9" ry="2.200"/>
+</svg>

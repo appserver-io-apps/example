@@ -1,148 +1,68 @@
 <?php
 
-/**
- * templates\index.dhtml
- *
- * NOTICE OF LICENSE
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is available through the world-wide-web at this URL:
- * http://opensource.org/licenses/osl-3.0.php
- */
-
-namespace AppserverIo\Apps\Example\Servlets;
-
-use AppserverIo\Apps\Example\Utils\ViewHelper;
 use AppserverIo\Apps\Example\Utils\RequestKeys;
 
-// initialize local variables
-$sampleId = 0;
-$name = '';
+$info = \AppserverIo\Apps\Example\Utils\ViewHelper::singleton()->getThreadInfo();
+$entity = $servletRequest->getAttribute(RequestKeys::VIEW_DATA);
+$names = $servletRequest->getAttribute(RequestKeys::OVERVIEW_DATA) ?: array();
+$count = (int) $servletRequest->getAttribute(RequestKeys::OVERVIEW_COUNT);
+$importing = $servletRequest->getParameter(RequestKeys::NOTICE, FILTER_UNSAFE_RAW) === 'importing';
 
-// load the entity data if available
-$sampleId = 0;
-$name = '';
-if ($entity = $servletRequest->getAttribute(RequestKeys::VIEW_DATA)) {
-    $sampleId = $entity->getSampleId();
-    $name = $entity->getName();
-}
+$page = array(
+    'title' => 'Names',
+    'active' => 'names',
+    'relief' => 'logo',
+    'heading' => 'One PHP process, woven from threads',
+    'intro' => $info['thread']
+        ? sprintf('Thread %d of process %d answered your request. Start 64 more of them and watch: each line is one PHP thread and glows for as long as it works.', $info['thread'], $info['process'])
+        : sprintf('A thread of process %d answered your request. Start 64 more of them and watch: each line is one PHP thread and glows for as long as it works.', $info['process']),
+    'home' => '<div class="demo"><button class="button button-bright" type="button" data-threads>Start 64 threads</button><p data-result aria-live="polite"></p></div>',
+    'stations' => array(
+        array('ControllerServlet', 'finds the action for the address'),
+        array('IndexAction', 'reads the request'),
+        array('SampleProcessor', 'stateless bean, loads the names'),
+        array('Doctrine', 'talks to the database'),
+        array('index.dhtml', 'renders this page')
+    )
+);
+require __DIR__ . '/../WEB-INF/layout/header.phtml';
 
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
-    <meta name="author" content="appserver.io">
-
-    <title>appserver.io example</title>
-
-    <base href="<?php echo ViewHelper::singleton()->getBaseUrl($servletRequest) ?>">
-
-    <link href="components/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-    <link href="static/css/style.css" rel="stylesheet">
-    <link href="static/img/favicon.png" rel="shortcut icon">
-</head>
-
-<body>
-
-    <div class="navbar navbar-inverse navbar-fixed-top" role="navigation">
-        <div class="container-fluid">
-            <div class="navbar-header">
-                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
-                    <span class="sr-only">Toggle navigation</span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                </button>
-                <a class="navbar-brand" href="index.do"><img src="static/img/appserver-io-example.png" alt="appserver.io example"></a>
-            </div>
-            <div class="navbar-collapse collapse">
-                <ul class="nav navbar-nav">
-                    <li>
-                        <p class="navbar-text"><?php if (ViewHelper::singleton()->isLoggedIn($servletRequest)): ?>Logged in as: <strong><?php echo ViewHelper::singleton()->getUsername($servletRequest) ?></strong>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="<?php echo ViewHelper::singleton()->getLogoutLink() ?>">logout</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="<?php echo ViewHelper::singleton()->getUserEditLink() ?>">edit</a><?php else: ?>Not logged in.<?php endif; ?></p>
-                    </li>
-                </ul>
-                <ul class="nav navbar-nav navbar-right">
-                    <li class="active"><a href="index.do"><span class="glyphicon glyphicon-home"></span>&nbsp;&nbsp;&nbsp;Home</a></li>
-                    <li><a href="index.do/user"><span class="glyphicon glyphicon-user"></span>&nbsp;&nbsp;&nbsp;Account</a></li>
-                    <li><a href="dhtml/upload.dhtml"><span class="glyphicon glyphicon-upload"></span>&nbsp;&nbsp;&nbsp;Upload</a></li>
-                    <li><a href="index.do/import"><span class="glyphicon glyphicon-list"></span>&nbsp;&nbsp;&nbsp;Import</a></li>
-                    <li><a href="index.do/product"><span class="glyphicon glyphicon-home"></span>&nbsp;&nbsp;&nbsp;Products</a></li>
-                    <li><a href="index.do/cart"><span class="glyphicon glyphicon-home"></span>&nbsp;&nbsp;&nbsp;Cart</a></li>
-                    <li class="dropdown">
-                        <a href="#" class="dropdown-toggle" data-toggle="dropdown"><span class="glyphicon glyphicon-briefcase"></span>&nbsp;&nbsp;&nbsp;Authentication <b class="caret"></b></a>
-                        <ul class="dropdown-menu">
-                            <li><a href="dhtml/basic.dhtml/authentication">Basic</a></li>
-                            <li><a href="dhtml/digest.dhtml/authentication">Digest</a></li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
+    <section id="names"<?php echo $importing ? ' data-importing' : '' ?>>
+        <div class="heading">
+            <h2><?php echo $count === 1 ? '1 name' : number_format($count) . ' names' ?></h2>
+            <?php if ($count > count($names)): ?><p>These are the newest <?php echo count($names) ?>.</p><?php endif; ?>
         </div>
-    </div>
-
-    <div class="container content">
-
-        <?php if ($errorMessages = $servletRequest->getAttribute(RequestKeys::ERROR_MESSAGES)): ?>
-            <div class="alert alert-danger">
-                <?php foreach ($errorMessages as $errorMessage): ?>
-                    <?php echo $errorMessage ?><br/>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
-
-        <a href="http://appserver.io">
-            <img src="static/img/logo-black.png"/>
-        </a>
-
-        <br>
-
-        <h1>Example app</h1>
-
-        <br>
-
-        <form action="index.do/index/persist" method="post" class="form-inline" role="form">
-            <div class="form-group">
-                <input name="<?php echo RequestKeys::SAMPLE_ID ?>" type="hidden" value="<?php echo $sampleId ?>"/>
-                <input name="<?php echo RequestKeys::NAME ?>" type="text" required="" placeholder="Type your name..." class="form-control" value="<?php echo $name ?>"/>
-                <button type="submit" class="btn btn-defalt">Submit</button>
-            </div>
+        <form class="inline" action="index.do/index/persist" method="post">
+            <input name="<?php echo RequestKeys::SAMPLE_ID ?>" type="hidden" value="<?php echo $entity ? $entity->getSampleId() : 0 ?>">
+            <label for="name"><?php echo $entity ? 'Change the name' : 'Add a name' ?></label>
+            <input id="name" name="<?php echo RequestKeys::NAME ?>" type="text" required maxlength="255" autocomplete="off" value="<?php echo $entity ? $view->escape($entity->getName()) : '' ?>"<?php echo $entity ? ' autofocus' : '' ?>>
+            <button class="button" type="submit">Save name</button>
+            <?php if ($entity): ?><a class="button button-quiet" href="index.do">Cancel</a><?php endif; ?>
         </form>
-
-        <br><br>
-
-        <table class="table table-hover">
-            <thead>
-            <tr>
-                <th>Id</th>
-                <th>Name</th>
-                <th>Actions</th>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($servletRequest->getAttribute(RequestKeys::OVERVIEW_DATA) as $entity): ?>
-                <tr>
-                    <td><a href="<?php echo ViewHelper::singleton()->getEditLink($entity) ?>"><?php echo $entity->getSampleId() ?></a>
-                    </td>
-                    <td><?php echo $entity->getName() ?></td>
-                    <td><a href="<?php echo ViewHelper::singleton()->getEditLink($entity) ?>">Edit</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="<?php echo ViewHelper::singleton()->getDeleteLink($entity) ?>">Delete</a></td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
-
-        <div class="footer">
-            <p>&copy; and built with pride by <a href="http://appserver.io" target="_blank">appserver.io</a></p>
-        </div>
-
-    </div>
-
-<!-- placed at the end of the document so the pages load faster -->
-<script src="components/jquery/jquery.min.js"></script>
-<script src="components/bootstrap/js/bootstrap.min.js"></script>
-
-</body>
-</html>
+        <?php if ($count): ?>
+            <table>
+                <thead><tr><th>Name</th><th><span class="hidden">Actions</span></th></tr></thead>
+                <tbody>
+                <?php foreach ($names as $sample): ?>
+                    <tr>
+                        <td><?php echo $view->escape($sample->getName()) ?></td>
+                        <td class="actions"><a href="<?php echo $view->getEditLink($sample) ?>">Edit</a> <a class="danger" href="<?php echo $view->getDeleteLink($sample) ?>">Delete</a></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+            <p><a class="danger" href="index.do/index/deleteAll" data-confirm="Delete all <?php echo number_format($count) ?> names?">Delete all names</a></p>
+        <?php else: ?>
+            <p class="empty">There are no names yet. Add the first one above, or <a href="index.do/import">import a file with 3,000 of them</a>.</p>
+        <?php endif; ?>
+    </section>
+    <section class="more">
+        <h2>More to try</h2>
+        <ul>
+            <li><a href="index.do/product">Fill a cart</a><p>It lives in the memory of the server, in a bean that belongs to your session. No database involved.</p></li>
+            <li><a href="index.do/import">Import in the background</a><p>The page answers at once, while other threads store 3,000 names.</p></li>
+            <li><a href="index.do/user">Open a protected page</a><p>Three ways to sign in: a form, HTTP basic and HTTP digest.</p></li>
+        </ul>
+    </section>
+<?php require __DIR__ . '/../WEB-INF/layout/footer.phtml' ?>

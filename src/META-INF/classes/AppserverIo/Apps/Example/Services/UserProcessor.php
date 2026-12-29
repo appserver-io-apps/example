@@ -145,4 +145,31 @@ class UserProcessor extends AbstractPersistenceProcessor implements UserProcesso
         // return the user instance
         return $this->user;
     }
+
+    /**
+     * Updates the profile of the user with the passed name.
+     *
+     * @param string  $username        The name of the user
+     * @param string  $email           The e-mail address
+     * @param string  $userLocale      The locale
+     * @param integer $contractedHours The hours per month
+     * @param integer $rate            The rate
+     *
+     * @return void
+     */
+    public function update($username, $email, $userLocale, $contractedHours, $rate)
+    {
+
+        // load the user from the database and update the data
+        $entityManager = $this->getEntityManager();
+        $user = $entityManager->getRepository('AppserverIo\Apps\Example\Entities\Impl\User')->findOneBy(array('username' => $username));
+        $user->setEmail($email);
+        $user->setUserLocale($userLocale);
+        $user->setContractedHours($contractedHours);
+        $user->setRate($rate);
+        $entityManager->flush();
+
+        // this bean belongs to the session, so remember the new data
+        $this->user = $user;
+    }
 }

@@ -20,7 +20,6 @@
 
 namespace AppserverIo\Apps\Example\Actions;
 
-use AppserverIo\Lang\Strng;
 use AppserverIo\Lang\Boolean;
 use AppserverIo\Routlt\DispatchAction;
 use AppserverIo\Routlt\Annotations as RLT;
@@ -43,7 +42,10 @@ use AppserverIo\Psr\Servlet\Http\HttpServletResponseInterface;
  *     name="/import",
  *     results={
  *         @RLT\Result(name="input", result="/dhtml/import.dhtml", type="ServletDispatcherResult"),
- *         @RLT\Result(name="failure", result="/dhtml/import.dhtml", type="ServletDispatcherResult")
+ *         @RLT\Result(name="failure", result="/dhtml/import.dhtml", type="ServletDispatcherResult"),
+ *         @RLT\Result(name="importing", result="/index.do/index?notice=importing#content", type="RedirectResult", code=303),
+ *         @RLT\Result(name="uploaded", result="/index.do/import?notice=uploaded", type="RedirectResult", code=303),
+ *         @RLT\Result(name="deleted", result="/index.do/import?notice=file-deleted", type="RedirectResult", code=303)
  *     }
  * )
  */
@@ -102,15 +104,13 @@ class ImportAction extends DispatchAction
     public function importAction(HttpServletRequestInterface $servletRequest, HttpServletResponseInterface $servletResponse)
     {
 
-        // try to load the filename that has to imported
-        if ($filename = $servletRequest->getParameter(RequestKeys::FILENAME, FILTER_SANITIZE_STRING)) {
-            // import the file with the name passed as request parameter
-            $this->getImportProcessor()->import($filename);
-        } else {
-            // if no file has been selected, add an error message
-            throw new \Exception('Please select a file to import!');
+        // send the file with the name passed as request parameter to the message queue
+        if ($this->getImportProcessor()->import((string) $servletRequest->getParameter(RequestKeys::FILENAME, FILTER_UNSAFE_RAW))) {
+            return 'importing';
         }
 
+        // if the file is not available, add an error message
+        $servletRequest->setAttribute(RequestKeys::ERROR_MESSAGES, array('This file is not on the server any more. Upload it again, then import it.'));
         // attach a list with all files that can be imported to the request
         $servletRequest->setAttribute(RequestKeys::OVERVIEW_DATA, $this->getImportProcessor()->findAll());
     }
@@ -129,23 +129,17 @@ class ImportAction extends DispatchAction
     public function uploadAction(HttpServletRequestInterface $servletRequest, HttpServletResponseInterface $servletResponse)
     {
 
-        // check if a file has been selected
-        if ($fileToUpload = $servletRequest->getPart(RequestKeys::FILE_TO_UPLOAD)) {
-            // query whether the directory has to be watched or not
-            if ($watchDirectory = $servletRequest->getParameter(RequestKeys::WATCH_DIRECTORY, FILTER_VALIDATE_BOOLEAN)) {
-                $watchDirectory = Boolean::valueOf(new Strng($watchDirectory));
-            } else {
-                // initialize the flag if the directory has to be watched
-                $watchDirectory = new Boolean(false);
-            }
-
-            // if yes, upload the file to be imported and watch the Directory
+        // check if a CSV file has been selected
+        $fileToUpload = $servletRequest->getPart(RequestKeys::FILE_TO_UPLOAD);
+        if ($fileToUpload && strtolower(pathinfo((string) $fileToUpload->getFilename(), PATHINFO_EXTENSION)) === 'csv') {
+            // upload the file and watch the directory, if requested
+            $watchDirectory = new Boolean((bool) $servletRequest->getParameter(RequestKeys::WATCH_DIRECTORY, FILTER_VALIDATE_BOOLEAN));
             $this->getImportProcessor()->upload($fileToUpload, $watchDirectory);
-        } else {
-            // if no file has been selected, add an error message
-            throw new \Exception('Please select a file to upload!');
+            return 'uploaded';
         }
 
+        // if no file has been selected, add an error message
+        $servletRequest->setAttribute(RequestKeys::ERROR_MESSAGES, array('Choose a file that ends with .csv, then upload it.'));
         // attach a list with all files that can be imported to the request
         $servletRequest->setAttribute(RequestKeys::OVERVIEW_DATA, $this->getImportProcessor()->findAll());
     }
@@ -164,9 +158,7 @@ class ImportAction extends DispatchAction
     {
 
         // delete the file from the temporary upload directory
-        $this->getImportProcessor()->delete($servletRequest->getParameter(RequestKeys::FILENAME, FILTER_SANITIZE_STRING));
-
-        // attach a list with all files that can be imported to the request
-        $servletRequest->setAttribute(RequestKeys::OVERVIEW_DATA, $this->getImportProcessor()->findAll());
+        $this->getImportProcessor()->delete((string) $servletRequest->getParameter(RequestKeys::FILENAME, FILTER_UNSAFE_RAW));
+        return 'deleted';
     }
 }

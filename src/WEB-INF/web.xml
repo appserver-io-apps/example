@@ -216,9 +216,13 @@
         <description>The customer role</description>
     </security-role>
 
-    <!-- define an optional error page -->
+    <!-- the error page, for the errors of the client and of the server -->
     <error-page>
-        <error-code-pattern>404</error-code-pattern>
+        <error-code-pattern>4*</error-code-pattern>
+        <error-location>/dhtml/error.dhtml</error-location>
+    </error-page>
+    <error-page>
+        <error-code-pattern>5*</error-code-pattern>
         <error-location>/dhtml/error.dhtml</error-location>
     </error-page>
 

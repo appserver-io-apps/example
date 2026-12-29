@@ -45,7 +45,10 @@ use AppserverIo\Psr\Servlet\Http\HttpServletResponseInterface;
  *     name="/index",
  *     results={
  *         @RLT\Result(name="input", result="/dhtml/index.dhtml", type="ServletDispatcherResult"),
- *         @RLT\Result(name="failure", result="/dhtml/index.dhtml", type="ServletDispatcherResult")
+ *         @RLT\Result(name="failure", result="/dhtml/index.dhtml", type="ServletDispatcherResult"),
+ *         @RLT\Result(name="saved", result="/index.do/index?notice=saved#content", type="RedirectResult", code=303),
+ *         @RLT\Result(name="deleted", result="/index.do/index?notice=deleted#content", type="RedirectResult", code=303),
+ *         @RLT\Result(name="deletedAll", result="/index.do/index?notice=deleted-all#content", type="RedirectResult", code=303)
  *     }
  * )
  */
@@ -85,8 +88,8 @@ class IndexAction extends DispatchAction
      */
     public function indexAction(HttpServletRequestInterface $servletRequest, HttpServletResponseInterface $servletResponse)
     {
-        // append the sample data to the request attributes
-        $servletRequest->setAttribute(RequestKeys::OVERVIEW_DATA, $this->getSampleProcessor()->findAll());
+        // append the names to the request attributes
+        $this->prepare($servletRequest);
     }
 
     /**
@@ -115,8 +118,8 @@ class IndexAction extends DispatchAction
         $viewData = $this->getSampleProcessor()->load($sampleId);
         $servletRequest->setAttribute(RequestKeys::VIEW_DATA, $viewData);
 
-        // append the sample data to the request attributes
-        $servletRequest->setAttribute(RequestKeys::OVERVIEW_DATA, $this->getSampleProcessor()->findAll());
+        // append the names to the request attributes
+        $this->prepare($servletRequest);
     }
 
     /**
@@ -144,8 +147,8 @@ class IndexAction extends DispatchAction
         // delete the entity
         $this->getSampleProcessor()->delete($sampleId);
 
-        // append the sample data to the request attributes
-        $servletRequest->setAttribute(RequestKeys::OVERVIEW_DATA, $this->getSampleProcessor()->findAll());
+        // redirect, because a reload must not delete again
+        return 'deleted';
     }
 
     /**
@@ -165,19 +168,20 @@ class IndexAction extends DispatchAction
         $sampleId = $servletRequest->getParameter(RequestKeys::SAMPLE_ID, FILTER_VALIDATE_INT);
 
         // check if the user has a name specified
-        if ($name = trim($servletRequest->getParameter(RequestKeys::NAME))) {
+        if ($name = trim((string) $servletRequest->getParameter(RequestKeys::NAME, FILTER_UNSAFE_RAW))) {
             // create a new entity and persist it
             $entity = new Sample();
             $entity->setSampleId((int) $sampleId);
             $entity->setName($name);
             $this->getSampleProcessor()->persist($entity);
 
-            // append the sample data to the request attributes
-            $servletRequest->setAttribute(RequestKeys::OVERVIEW_DATA, $this->getSampleProcessor()->findAll());
-        } else {
-            // if no name has been specified, add an error message
-            $this->addFieldError(RequestKeys::NAME, 'Please add a name!');
+            // redirect, because a reload must not save again
+            return 'saved';
         }
+
+        // if no name has been specified, add an error message
+        $servletRequest->setAttribute(RequestKeys::ERROR_MESSAGES, array('Enter a name, then save it.'));
+        $this->prepare($servletRequest);
     }
 
     /**
@@ -193,7 +197,21 @@ class IndexAction extends DispatchAction
     public function deleteAllAction(HttpServletRequestInterface $servletRequest, HttpServletResponseInterface $servletResponse)
     {
 
-        // remove all samples from the database and append an empty array to the request attributes
-        $servletRequest->setAttribute(RequestKeys::OVERVIEW_DATA, $this->getSampleProcessor()->deleteAll());
+        // remove all samples from the database
+        $this->getSampleProcessor()->deleteAll();
+        return 'deletedAll';
+    }
+
+    /**
+     * Appends the newest names and the number of all names to the request attributes.
+     *
+     * @param \AppserverIo\Psr\Servlet\Http\HttpServletRequestInterface $servletRequest The request instance
+     *
+     * @return void
+     */
+    protected function prepare(HttpServletRequestInterface $servletRequest)
+    {
+        $servletRequest->setAttribute(RequestKeys::OVERVIEW_DATA, $this->getSampleProcessor()->findAll());
+        $servletRequest->setAttribute(RequestKeys::OVERVIEW_COUNT, $this->getSampleProcessor()->count());
     }
 }

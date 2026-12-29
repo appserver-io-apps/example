@@ -1,0 +1,18 @@
+</main>
+<footer>
+    <?php $info = $view->getThreadInfo() ?>
+    <p>
+        <?php if ($info['thread']): ?>
+            Thread <?php echo $info['thread'] ?> of process <?php echo $info['process'] ?> made this page. <?php echo $info['threads'] ?> threads are running in it right now.
+        <?php else: ?>
+            Process <?php echo $info['process'] ?> made this page, in one of its threads.
+        <?php endif; ?>
+    </p>
+    <ul>
+        <li><a href="https://github.com/appserver-io-apps/example">Source of this application</a></li>
+        <li><a href="https://github.com/appserver-io/appserver">appserver.io on GitHub</a></li>
+        <?php if ($loggedIn): ?><li><a href="<?php echo $view->getLogoutLink() ?>">Sign out</a></li><?php endif; ?>
+    </ul>
+</footer>
+</body>
+</html>

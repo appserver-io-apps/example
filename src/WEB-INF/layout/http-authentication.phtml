@@ -1,0 +1,13 @@
+<?php
+
+/**
+ * Links to the pages that the web server protects. That is configured for a virtual host, see META-INF/containers.xml.
+ */
+
+$port = parse_url('http://' . $servletRequest->getHeader('Host'), PHP_URL_PORT);
+$host = '//example.localhost' . ($port ? ":$port" : '');
+
+?>
+<p><a href="<?php echo $view->escape($host) ?>/dhtml/basic.dhtml">Basic</a> and
+    <a href="<?php echo $view->escape($host) ?>/dhtml/digest.dhtml">digest</a> authentication are built into every browser. Both are set up for
+    the virtual host example.localhost, with the user appserver and the password appserver.i0.</p>

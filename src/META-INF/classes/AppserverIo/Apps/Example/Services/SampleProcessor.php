@@ -144,8 +144,10 @@ class SampleProcessor extends AbstractPersistenceProcessor implements SampleProc
 
         // delete the entity with the passed ID
         $entityManager = $this->getEntityManager();
-        $entityManager->remove($entityManager->merge($this->load($id)));
-        $entityManager->flush();
+        if ($entity = $this->load($id)) {
+            $entityManager->remove($entityManager->merge($entity));
+            $entityManager->flush();
+        }
 
         // load and return all data
         return $this->findAll();
@@ -181,7 +183,17 @@ class SampleProcessor extends AbstractPersistenceProcessor implements SampleProc
         // load all entities
         $entityManager = $this->getEntityManager();
         $repository = $entityManager->getRepository('AppserverIo\Apps\Example\Entities\Impl\Sample');
-        return $repository->findBy(array(), array(), $limit, $offset);
+        return $repository->findBy(array(), array('sampleId' => 'DESC'), $limit, $offset);
+    }
+
+    /**
+     * Returns the number of all entities.
+     *
+     * @return integer The number of entities
+     */
+    public function count()
+    {
+        return $this->getEntityManager()->getRepository('AppserverIo\Apps\Example\Entities\Impl\Sample')->count(array());
     }
 
     /**
