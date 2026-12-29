@@ -46,7 +46,9 @@ use AppserverIo\Psr\Servlet\Http\HttpServletResponseInterface;
  *     name="/cart",
  *     results={
  *         @RLT\Result(name="input", result="/dhtml/cart.dhtml", type="ServletDispatcherResult"),
- *         @RLT\Result(name="failure", result="/dhtml/cart.dhtml", type="ServletDispatcherResult")
+ *         @RLT\Result(name="failure", result="/dhtml/cart.dhtml", type="ServletDispatcherResult"),
+ *         @RLT\Result(name="added", result="/index.do/cart?notice=added", type="RedirectResult", code=303),
+ *         @RLT\Result(name="removed", result="/index.do/cart?notice=removed", type="RedirectResult", code=303)
  *     }
  * )
  */
@@ -121,11 +123,11 @@ class CartAction extends DispatchAction
         $cartItem->setQuantity(1);
         $cartItem->setProductId($productId);
 
-        // delete the entity
+        // add it to the cart of this session
         $this->getCartProcessor()->addCartItem($cartItem);
 
-        // append the shopping cart data to the request attributes
-        $servletRequest->setAttribute(RequestKeys::OVERVIEW_DATA, $this->getCartProcessor()->getCartContents());
+        // redirect, because a reload must not add it again
+        return 'added';
     }
 
     /**
@@ -154,7 +156,7 @@ class CartAction extends DispatchAction
         // delete the cart item entity
         $this->getCartProcessor()->removeCartItem($cartItem);
 
-        // append the shopping cart data to the request attributes
-        $servletRequest->setAttribute(RequestKeys::OVERVIEW_DATA, $this->getCartProcessor()->getCartContents());
+        // redirect, because a reload must not remove it again
+        return 'removed';
     }
 }

@@ -69,7 +69,7 @@ interface ImportProcessorInterface
      *
      * @param string $filename The name of the file to import
      *
-     * @return void
+     * @return boolean TRUE if the file is available, else FALSE
      */
     public function import($filename);
 }

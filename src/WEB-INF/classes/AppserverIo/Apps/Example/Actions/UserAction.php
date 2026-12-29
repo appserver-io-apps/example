@@ -45,7 +45,8 @@ use AppserverIo\Psr\Servlet\Http\HttpServletResponseInterface;
  *     name="/user",
  *     results={
  *         @RLT\Result(name="input", result="/dhtml/user.dhtml", type="ServletDispatcherResult"),
- *         @RLT\Result(name="failure", result="/dhtml/user.dhtml", type="ServletDispatcherResult")
+ *         @RLT\Result(name="failure", result="/dhtml/user.dhtml", type="ServletDispatcherResult"),
+ *         @RLT\Result(name="saved", result="/index.do/user?notice=profile-saved", type="RedirectResult", code=303)
  *     }
  * )
  */
@@ -103,10 +104,32 @@ class UserAction extends DispatchAction
     public function saveAction(HttpServletRequestInterface $servletRequest, HttpServletResponseInterface $servletResponse)
     {
 
-        // add a message, that the save action is not yet implemented
-        $servletRequest->setAttribute(RequestKeys::ERROR_MESSAGES, array('The saveAction() method is not yet implemented!'));
+        // validate the data
+        $errors = array();
+        if (!$email = $servletRequest->getParameter(RequestKeys::EMAIL, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Enter a complete e-mail address, for example name@example.com.';
+        }
+        if (!in_array($userLocale = $servletRequest->getParameter(RequestKeys::USER_LOCALE, FILTER_UNSAFE_RAW), ViewHelper::LOCALES, true)) {
+            $errors[] = 'Choose one of the languages.';
+        }
+        $contractedHours = $servletRequest->getParameter(RequestKeys::CONTRACTED_HOURS, FILTER_VALIDATE_INT);
+        if (!is_int($contractedHours) || $contractedHours < 0 || $contractedHours > 744) {
+            $errors[] = 'Enter the hours per month as a whole number from 0 to 744.';
+        }
+        $rate = $servletRequest->getParameter(RequestKeys::RATE, FILTER_VALIDATE_INT);
+        if (!is_int($rate) || $rate < 0) {
+            $errors[] = 'Enter the rate as a whole number.';
+        }
 
-        // load the data of the user actually logged into the system
-        $servletRequest->setAttribute(RequestKeys::VIEW_DATA, $this->getUserProcessor()->getUserViewData(ViewHelper::singleton()->getUsername($servletRequest)));
+        // save the data, if everything is fine
+        $username = ViewHelper::singleton()->getUsername($servletRequest);
+        if (empty($errors)) {
+            $this->getUserProcessor()->update($username, $email, $userLocale, $contractedHours, $rate);
+            return 'saved';
+        }
+
+        // otherwise show the page with the messages
+        $servletRequest->setAttribute(RequestKeys::ERROR_MESSAGES, $errors);
+        $servletRequest->setAttribute(RequestKeys::VIEW_DATA, $this->getUserProcessor()->getUserViewData($username));
     }
 }

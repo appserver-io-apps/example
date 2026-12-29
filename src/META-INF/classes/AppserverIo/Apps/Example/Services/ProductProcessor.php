@@ -63,7 +63,7 @@ class ProductProcessor extends AbstractPersistenceProcessor implements ProductPr
         // load the entity manager
         $entityManager = $this->getEntityManager();
         // check if a detached entity has been passed
-        if ($entity->getSampleId()) {
+        if ($entity->getId()) {
             $merged = $entityManager->merge($entity);
             $entityManager->persist($merged);
         } else {

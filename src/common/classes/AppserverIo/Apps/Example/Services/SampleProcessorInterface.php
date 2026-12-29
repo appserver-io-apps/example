@@ -78,4 +78,11 @@ interface SampleProcessorInterface
      * @return array An array with all existing entities
      */
     public function findAll($limit = 100, $offset = 0);
+
+    /**
+     * Returns the number of all entities.
+     *
+     * @return integer The number of entities
+     */
+    public function count();
 }

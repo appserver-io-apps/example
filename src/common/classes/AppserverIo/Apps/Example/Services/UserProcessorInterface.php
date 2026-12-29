@@ -71,4 +71,17 @@ interface UserProcessorInterface
      * @see \AppserverIo\Apps\Example\Services\UserProcessor::login()
      */
     public function getUserViewData($username);
+
+    /**
+     * Updates the profile of the user with the passed name.
+     *
+     * @param string  $username        The name of the user
+     * @param string  $email           The e-mail address
+     * @param string  $userLocale      The locale
+     * @param integer $contractedHours The hours per month
+     * @param integer $rate            The rate
+     *
+     * @return void
+     */
+    public function update($username, $email, $userLocale, $contractedHours, $rate);
 }

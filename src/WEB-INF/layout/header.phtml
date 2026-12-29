@@ -1,0 +1,73 @@
+<?php
+
+/**
+ * The top of every page: navigation, headline and the way of the request through the server.
+ *
+ * Expects the array $page with the keys title, heading, intro and relief, and optionally active (the navigation
+ * entry) and stations (name and description of everything that has been involved in handling the request, add
+ * TRUE as third element if it runs in the background).
+ */
+
+use AppserverIo\Apps\Example\Utils\ViewHelper;
+use AppserverIo\Apps\Example\Utils\RequestKeys;
+
+$view = ViewHelper::singleton();
+$loggedIn = $view->isLoggedIn($servletRequest);
+$navigation = array(
+    'names' => array('index.do', 'Names'),
+    'products' => array('index.do/product', 'Products'),
+    'cart' => array('index.do/cart', 'Cart'),
+    'import' => array('index.do/import', 'Import'),
+    'account' => array('index.do/user', $loggedIn ? 'Account' : 'Sign in')
+);
+
+?><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="The example application of appserver.io, the multithreaded application server for PHP">
+    <base href="<?php echo $view->escape($view->getBaseUrl($servletRequest)) ?>">
+    <title><?php echo $view->escape($page['title']) ?> | appserver.io example</title>
+    <link rel="icon" href="static/img/favicon.png">
+    <link rel="preload" href="static/font/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="static/css/style.css">
+    <script src="static/js/app.js" defer></script>
+</head>
+<body>
+<header class="stage<?php echo isset($page['home']) ? ' stage-home' : '' ?>">
+    <canvas class="strings" data-relief="<?php echo $view->escape($page['relief']) ?>"<?php echo isset($page['home']) ? ' data-lines="64"' : '' ?> aria-hidden="true"></canvas>
+    <nav class="bar" aria-label="Main">
+        <a class="brand" href="index.do"><?php readfile(__DIR__ . '/logo.svg') ?><span>appserver.io</span></a>
+        <ul>
+            <?php foreach ($navigation as $key => list ($link, $label)): ?>
+                <li><a href="<?php echo $link ?>"<?php echo ($page['active'] ?? '') === $key ? ' aria-current="page"' : '' ?>><?php echo $label ?></a></li>
+            <?php endforeach; ?>
+        </ul>
+    </nav>
+    <div class="intro">
+        <h1><?php echo $view->escape($page['heading']) ?></h1>
+        <p><?php echo $view->escape($page['intro']) ?></p>
+        <?php echo $page['home'] ?? '' ?>
+    </div>
+    <button class="pause" type="button" data-pause hidden>Pause animation</button>
+</header>
+<?php if (isset($page['stations'])): ?>
+<section class="route" aria-label="How the server handled this request">
+    <ol>
+        <?php foreach ($page['stations'] as $station): ?>
+            <li<?php echo isset($station[2]) ? ' class="background"' : '' ?>><strong><?php echo $view->escape($station[0]) ?></strong> <span><?php echo $view->escape($station[1]) ?></span></li>
+        <?php endforeach; ?>
+    </ol>
+</section>
+<?php endif; ?>
+<main id="content">
+    <?php if ($errorMessages = $servletRequest->getAttribute(RequestKeys::ERROR_MESSAGES)): ?>
+        <div class="message message-error" role="alert">
+            <?php foreach ($errorMessages as $errorMessage): ?>
+                <p><?php echo $view->escape($errorMessage) ?></p>
+            <?php endforeach; ?>
+        </div>
+    <?php elseif ($notice = $view->getNotice($servletRequest)): ?>
+        <div class="message" role="status"><p><?php echo $view->escape($notice) ?></p></div>
+    <?php endif; ?>

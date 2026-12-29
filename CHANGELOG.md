@@ -1,3 +1,25 @@
+# Version 3.1.0
+
+## Bugfixes
+
+* The pages load all of their styles and scripts again, Bootstrap, jQuery and Font Awesome are not needed any more
+* The error page works, for all errors
+* A reload does not save, delete, import or add something again
+* Names, that are not found or empty, do not result in an error 500
+* An import does not lose the last lines of a file, if their number is not a multiple of 100
+* Files outside of the upload directory can not be deleted or imported any more
+* The basic and digest authentication work with the virtual host example.localhost, instead of example.dev
+
+## Features
+
+* New design for all pages, with small screens, a dark mode and an animation that can be paused
+* The home page starts 64 threads within one request and shows when each of them has worked
+* Every page shows which classes have been involved in handling the request
+* The profile of a user can be saved
+* The cart calculates its total
+* The examples with 30, 300 and 3,000 names can be imported without an upload, the number of names grows while the import is running
+* Remove the upload page and the OPcache status page
+
 # Version 3.0.0
 
 ## Bugfixes

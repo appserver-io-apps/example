@@ -39,8 +39,7 @@ use AppserverIo\Psr\Servlet\Http\HttpServletResponseInterface;
  * @RLT\Path(
  *     name="/logout",
  *     results={
- *         @RLT\Result(name="input", result="/dhtml/login.dhtml", type="ServletDispatcherResult"),
- *         @RLT\Result(name="failure", result="/dhtml/login.dhtml", type="ServletDispatcherResult")
+ *         @RLT\Result(name="input", result="/index.do/index?notice=signed-out#content", type="RedirectResult", code=303)
  *     }
  * )
  */

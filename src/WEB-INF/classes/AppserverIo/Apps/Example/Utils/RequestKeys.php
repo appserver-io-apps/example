@@ -54,6 +54,20 @@ class RequestKeys
     const OVERVIEW_DATA = 'overview.data';
 
     /**
+     * The key for the number of all entities in a request, the overview may contain less.
+     *
+     * @var string
+     */
+    const OVERVIEW_COUNT = 'overview.count';
+
+    /**
+     * The key for the message to be shown after a redirect.
+     *
+     * @var string
+     */
+    const NOTICE = 'notice';
+
+    /**
      * The key for an entity.
      *
      * @return string

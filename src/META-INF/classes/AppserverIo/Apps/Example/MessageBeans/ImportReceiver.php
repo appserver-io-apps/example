@@ -76,49 +76,21 @@ class ImportReceiver extends AbstractMessageListener
         // define the import file from message
         $importFile = $message->getMessage();
 
-        // open the import file
-        $importData = file($importFile);
-
-        // init chunk data
-        $chunkSize = 100;
-
-        // if data contains less entries than chunk size
-        if (sizeof($importData) <= $chunkSize) {
-            return $this->getImportChunkSender()->send(new ArrayMessage($importData), false);
+        // the file may have been deleted in the meantime
+        if (!is_file($importFile)) {
+            \info(sprintf('Can\'t find file %s to import', $importFile));
+            $this->updateMonitor($message);
+            return;
         }
 
-        // prepare the variables we need for chunking
-        $i = 0;
-        $currentChunkIndex = 0;
-        $chunkData = array();
+        // send the lines in chunks, that can be processed in parallel
+        foreach (array_chunk(file($importFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES), 100) as $chunkData) {
+            $chunk = new ArrayMessage($chunkData);
+            $chunk->setPriority(PriorityMedium::get());
+            $this->getImportChunkSender()->send($chunk, false);
 
-        // send chunk message
-        foreach ($importData as $data) {
-            // increase counter
-            $i ++;
-
-            // fill chunk data array
-            $chunkData[] = $data;
-
-            // check if chunk size is reached
-            if ($i == $chunkSize) {
-                // raise the counter for the chunks
-                $currentChunkIndex ++;
-
-                // reset counter
-                $i = 0;
-
-                // send chunked data message
-                $message = new ArrayMessage($chunkData);
-                $message->setPriority(PriorityMedium::get());
-                $this->getImportChunkSender()->send($message, false);
-
-                // reset chunk data
-                $chunkData = array();
-
-                // reduce CPU load a bit
-                usleep(10000); // === 0.01 s
-            }
+            // reduce CPU load a bit
+            usleep(10000); // === 0.01 s
         }
 
         // update the message monitor for this message
