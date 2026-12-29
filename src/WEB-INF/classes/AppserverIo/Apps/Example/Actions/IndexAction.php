@@ -168,7 +168,7 @@ class IndexAction extends DispatchAction
         if ($name = trim($servletRequest->getParameter(RequestKeys::NAME))) {
             // create a new entity and persist it
             $entity = new Sample();
-            $entity->setSampleId((integer) $sampleId);
+            $entity->setSampleId((int) $sampleId);
             $entity->setName($name);
             $this->getSampleProcessor()->persist($entity);
 

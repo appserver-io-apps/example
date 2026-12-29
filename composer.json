@@ -1,20 +1,21 @@
 {
     "name": "appserver-io-apps/example",
     "description": "The example application for the ApplicationServer",
-    "version": "1.0.0",
     "require": {
-        "robloach/component-installer": "0.0.12",
-        "components/jquery": "*",
-        "components/font-awesome": "*",
-        "components/bootstrap": "3.3.4",
-        "jms/serializer": "~1.0",
-        "doctrine/orm": "2.5.*",
-        "appserver-io/routlt": "2.4.*",
-        "appserver-io/console": "12.0.*"
+        "php": ">=8.2",
+        "components/jquery": "^3.7",
+        "components/font-awesome": "^4.7",
+        "twbs/bootstrap": "3.4.*",
+        "jms/serializer": "^3.30",
+        "doctrine/orm": "^2.20",
+        "doctrine/annotations": "^1.14",
+        "doctrine/cache": "^1.13",
+        "symfony/cache": "^6.4 || ^7.0",
+        "appserver-io/routlt": "^3.0",
+        "appserver-io/console": "^13.0"
     },
     "require-dev": {
-        "appserver-io/phar": "~1.0",
-        "appserver-io/build" : "~2.0"
+        "phpunit/phpunit": "^10.5"
     },
     "config": {
         "vendor-dir": "src/vendor",

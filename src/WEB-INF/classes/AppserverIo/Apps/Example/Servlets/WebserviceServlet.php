@@ -82,7 +82,7 @@ class WebserviceServlet extends HttpServlet
 
             // append the data to the response
             $servletResponse->appendBodyStream($response);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             // handle the exception
             $servletResponse->appendBodyStream($e->__toString());
             $servletResponse->setStatusCode(500);
@@ -115,7 +115,7 @@ class WebserviceServlet extends HttpServlet
             // append the SOAP response
             $servletResponse->appendBodyStream($soapResponse);
             $servletResponse->addHeader(HttpProtocol::HEADER_CONNECTION, 'close');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             // handle the exception
             $servletResponse->appendBodyStream($e->__toString());
             $servletResponse->setStatusCode(500);

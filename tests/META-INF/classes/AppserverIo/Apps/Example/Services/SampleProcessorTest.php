@@ -35,7 +35,7 @@ namespace AppserverIo\Apps\Example\Services;
  * @link       https://github.com/appserver-io-apps/example
  * @link       http://www.appserver.io
  */
-class SampleProcessorTest extends \PHPUnit_Framework_TestCase
+class SampleProcessorTest extends \PHPUnit\Framework\TestCase
 {
 
     /**
@@ -50,7 +50,7 @@ class SampleProcessorTest extends \PHPUnit_Framework_TestCase
      *
      * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
         $this->sampleProcessor = new SampleProcessor();
     }
